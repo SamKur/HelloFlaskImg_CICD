@@ -1,0 +1,42 @@
+# ---------- Stage 1: Build Dependencies ----------
+FROM python:3.10-slim AS builder
+
+# Set the working directory
+WORKDIR /app
+
+# Install build dependencies for compiling packages (removed later)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy only requirements for better caching
+COPY requirements.txt .
+
+# Install dependencies to a temporary folder
+RUN pip install --prefix=/install --no-cache-dir -r requirements.txt
+
+
+# ---------- Stage 2: Final Runtime Image ----------
+FROM python:3.10-slim
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+# Copy dependencies from builder stage
+COPY --from=builder /install /usr/local
+
+# Copy the application code
+COPY . .
+
+# Use a non-root user for security
+RUN useradd -m appuser
+USER appuser
+
+# Expose application port
+EXPOSE 5000
+
+# Run the application
+CMD ["python", "app.py"]
