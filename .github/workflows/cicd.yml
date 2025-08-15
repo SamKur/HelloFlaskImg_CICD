@@ -22,14 +22,13 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:                         # extra params
-        python-version: '3.9'
+        python-version: '3.10'
 
     - name: Install dependencies
       # pipe char - YAML multi-line literal block indicator
       run: |
         python -m pip install --upgrade pip
-        pip install flask
-        pip install pytest
+        pip install -r requirements.txt
 
     - name: Run tests
       run: |
